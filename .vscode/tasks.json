@@ -1,0 +1,45 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Setup: install dependencies",
+            "detail": "Install all Python dependencies into the .venv using uv",
+            "type": "shell",
+            "command": "uv sync",
+            "group": "build",
+            "presentation": { "reveal": "always", "panel": "shared" }
+        },
+        {
+            "label": "Setup: install Browser binaries",
+            "detail": "Download Playwright browser binaries (run after uv sync, and after Browser library version bumps)",
+            "type": "shell",
+            "command": "uv run rfbrowser install",
+            "group": "build",
+            "presentation": { "reveal": "always", "panel": "shared" }
+        },
+        {
+            "label": "Run tests (dev — headed)",
+            "detail": "Run all tests with browser visible",
+            "type": "shell",
+            "command": "uv run robotcode run tests/",
+            "group": "test",
+            "presentation": { "reveal": "always", "panel": "shared" }
+        },
+        {
+            "label": "Run tests (headless)",
+            "detail": "Run all tests headless (same as CI)",
+            "type": "shell",
+            "command": "uv run robotcode --profile ci run tests/",
+            "group": "test",
+            "presentation": { "reveal": "always", "panel": "shared" }
+        },
+        {
+            "label": "Open results",
+            "detail": "Open the last test run log in your browser",
+            "type": "shell",
+            "command": "uv run python -m webbrowser results/log.html",
+            "group": "test",
+            "presentation": { "reveal": "silent", "panel": "shared" }
+        }
+    ]
+}

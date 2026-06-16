@@ -1,0 +1,19 @@
+{
+    // RobotCode: activate the dev profile by default in VS Code
+    "robotcode.profiles": ["dev"],
+
+    "python.terminal.activateEnvironment": true,
+
+    // Treat .resource files as Robot Framework
+    "files.associations": {
+        "*.resource": "robotframework"
+    },
+
+    // Exclude generated/tool directories from the file explorer
+    "files.exclude": {
+        "**/__pycache__": true,
+    },
+
+    // Optional: consistent line length ruler
+    "editor.rulers": [120]
+}

@@ -4,8 +4,6 @@ Documentation     Smoke checks for the live beechbit.dev site. Kept intentionall
 ...               broaden coverage over time.
 Library           RequestsLibrary
 
-*** Variables ***
-${BASE_URL}       https://beechbit.dev
 
 *** Test Cases ***
 Homepage Responds With 200

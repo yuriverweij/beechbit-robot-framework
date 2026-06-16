@@ -1,0 +1,8 @@
+{
+    "recommendations": [
+        // Robot Framework language support, test runner, debugger
+        "d-biehl.robotcode",
+        // Better TOML highlighting (for robot.toml and pyproject.toml)
+        "tamasfe.even-better-toml"
+    ]
+}

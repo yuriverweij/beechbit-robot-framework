@@ -1,0 +1,21 @@
+paths      = ["tests"]
+output-dir = "results"
+log        = "log.html"
+report     = "report.html"
+output     = "output.xml"
+
+variable-files = ["variables/common.py"]
+
+[variables]
+HEADLESS = "False"
+BROWSER  = "chromium"
+
+[profiles.dev]
+[profiles.dev.extend-variables]
+HEADLESS = "False"
+
+[profiles.ci]
+console   = "dotted"
+log-level = "INFO"
+[profiles.ci.extend-variables]
+HEADLESS = "True"

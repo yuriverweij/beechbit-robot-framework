@@ -36,18 +36,21 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
 
-      - name: Install Python dependencies
-        run: pip install -r requirements.txt
+      - name: Install dependencies
+        # --frozen ensures the lockfile is respected exactly; fails if it's stale
+        run: uv sync --frozen
 
+      - name: Install Browser library (Playwright binaries)
+        run: uv run rfbrowser install
+        
       - name: Run tests
         # Capture failures rather than aborting — a failing run must still publish
         # a "failed" result so the status page reflects it.
         continue-on-error: true
-        run: robot --outputdir results tests/
+        run: uv run robotcode --profile ci run tests/
 
       - name: Parse results
         run: python scripts/parse_robot.py results/output.xml status/robot.json
@@ -98,3 +101,4 @@ jobs:
           path: |
             results/
             robot_dashboard*.html
+          retention-days: 5

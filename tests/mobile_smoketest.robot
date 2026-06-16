@@ -6,8 +6,6 @@ Documentation     Mobile smoke checks for the live beechbit.dev site. Verifies t
 ...               (no browser), matching smoke.robot, so it runs in the same CI.
 Library           RequestsLibrary
 
-*** Variables ***
-${BASE_URL}       https://beechbit.dev
 
 *** Test Cases ***
 Homepage Declares A Responsive Viewport

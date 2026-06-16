@@ -1,0 +1,26 @@
+[project]
+name = "Beechbit-Robot-Framework"
+version = "0.1.0"
+description = "Showcase project for Robot Framework on beechbit.dev"
+requires-python = ">=3.11"
+dependencies = [
+    # Browser library with bundled Node.js — no system Node required
+    # [bb] installs the browserbatteries extra (bundled Node runtime)
+    "robotframework-browser[bb]>=18.0",
+    "robotframework>=7.0",
+    "robotcode[all]>=0.100",
+    # Status pipeline + CI: HTTP smoke tests, historical dashboard,
+    # Postgres access (connector + snapshot publisher), local .env loading
+    "robotframework-dashboard",
+    "psycopg[binary]",
+    "python-dotenv",
+]
+
+[dependency-groups]
+dev = [
+    # RF debugger support in VS Code (optional but recommended)
+    "robotcode-debugger",
+]
+
+[tool.uv]
+default-groups = ["dev"]

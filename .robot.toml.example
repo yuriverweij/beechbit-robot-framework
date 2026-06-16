@@ -1,0 +1,25 @@
+# .robot.toml — Personal local overrides
+# This file is gitignored. Use it to override robot.toml settings for your
+# own machine without affecting the rest of the team.
+#
+# RobotCode merges config files in order, with later files winning:
+#   robot.toml  →  .robot.toml  →  CLI flags
+#
+# Common use cases:
+
+# ── Change default profile ────────────────────────────────────────────────────
+# If you want headless by default locally (e.g. faster feedback loop):
+# default-profiles = "ci"
+
+# ── Override a variable ───────────────────────────────────────────────────────
+# Point at a local or staging environment instead of the default BASE_URL:
+# [variables]
+# BASE_URL = "https://staging.example.com"
+
+# ── Slow down for debugging ───────────────────────────────────────────────────
+# [profiles.dev.extend-variables]
+# SLOW_MO = "500ms"
+
+# ── Run only a subset of tests by default ────────────────────────────────────
+# [profiles.dev]
+# extend-includes = ["wip"]

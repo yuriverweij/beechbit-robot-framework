@@ -26,10 +26,10 @@ ported from the canonical SQLite implementation and adapted for
 - A Supabase project (or any Postgres database)
 
 Dependencies are declared in the repo's root
-[`requirements.txt`](../requirements.txt):
+[`pyproject.toml`](../pyproject.toml) and installed with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-pip install -r ../requirements.txt
+uv sync
 ```
 
 ## Configure credentials

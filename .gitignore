@@ -2,6 +2,9 @@
 .env
 .env.local
 
+# RobotCode cache
+.robotcode-cache/
+
 # Robot Framework run output + parsed snapshot
 results/
 status/
@@ -18,3 +21,10 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Personal local config overrides (machine-specific settings go here, not robot.toml)
+.robot.toml
