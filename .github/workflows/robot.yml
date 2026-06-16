@@ -1,0 +1,100 @@
+name: Robot Framework
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # daily 06:00 UTC
+  push:
+    branches: [main] # dedicated test repo — every push to main is test-related
+  pull_request:
+    branches: [main] # run as a PR check (publishing is skipped — see below)
+  workflow_dispatch: {}
+
+# Serialize runs on the same ref. Only cancel in-progress PR runs — non-PR runs
+# (push/schedule/dispatch) publish to Supabase + deploy, so we let them finish
+# rather than risk cancelling a run mid-publish and skipping a snapshot/deploy.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    # Supabase connection (libpq env vars) for publishing the snapshot and
+    # building the historical dashboard. Read by publish_snapshot.py and the
+    # connector. Empty on PRs (gated off below); the non-sensitive ports/names
+    # are inline.
+    env:
+      PGHOST: ${{ secrets.PGHOST }}
+      PGUSER: ${{ secrets.PGUSER }}
+      PGPASSWORD: ${{ secrets.PGPASSWORD }}
+      PGPORT: "5432"
+      PGDATABASE: postgres
+      PGSSLMODE: require
+      # Exposed as env so the deploy step's `if` can gate on it (the `secrets`
+      # context isn't available in step-level `if` conditions).
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        # Capture failures rather than aborting — a failing run must still publish
+        # a "failed" result so the status page reflects it.
+        continue-on-error: true
+        run: robot --outputdir results tests/
+
+      - name: Parse results
+        run: python scripts/parse_robot.py results/output.xml status/robot.json
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open("status/robot.json"))
+          print("### Robot Framework\n")
+          print(f"- total: {d['total']} · passed: {d['passed']} · failed: {d['failed']} · skipped: {d['skipped']}")
+          print(f"- duration: {d['durationSec']}s")
+          PY
+
+      # --- Publish + historical dashboard (Supabase via the Postgres connector) ---
+      # Non-PR only: PR checks validate parsing but never write to Supabase or
+      # deploy. Reuses the single test run above (results/output.xml) — no second
+      # `robot` invocation. Dependencies are already installed above.
+      - name: Publish snapshot to Supabase
+        # always() so a failing test run still records its "failed" summary.
+        if: always() && github.event_name != 'pull_request'
+        run: python scripts/publish_snapshot.py robot status/robot.json
+
+      - name: Build dashboard from Supabase
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          robotdashboard -o results/output.xml -c connector/postgres_db.py
+          mkdir -p dashboard_site
+          cp robot_dashboard_*.html dashboard_site/index.html
+
+      - name: Deploy dashboard to Vercel
+        # Optional: only deploy when the dashboard's Vercel secrets are
+        # configured, so the workflow still succeeds when it intentionally isn't.
+        if: always() && github.event_name != 'pull_request' && env.VERCEL_TOKEN != ''
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npm install -g vercel
+          vercel deploy dashboard_site --prod --yes --token="$VERCEL_TOKEN"
+    
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: robot-results-and-dashboard
+          path: |
+            results/
+            robot_dashboard*.html
