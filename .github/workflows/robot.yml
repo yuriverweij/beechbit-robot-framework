@@ -53,12 +53,12 @@ jobs:
         run: uv run robotcode --profile ci run tests/
 
       - name: Parse results
-        run: python scripts/parse_robot.py results/output.xml status/robot.json
+        run: uv run python scripts/parse_robot.py results/output.xml status/robot.json
 
       - name: Job summary
         if: always()
         run: |
-          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          uv run python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           d = json.load(open("status/robot.json"))
           print("### Robot Framework\n")
@@ -73,12 +73,12 @@ jobs:
       - name: Publish snapshot to Supabase
         # always() so a failing test run still records its "failed" summary.
         if: always() && github.event_name != 'pull_request'
-        run: python scripts/publish_snapshot.py robot status/robot.json
+        run: uv run python scripts/publish_snapshot.py robot status/robot.json
 
       - name: Build dashboard from Supabase
         if: always() && github.event_name != 'pull_request'
         run: |
-          robotdashboard -o results/output.xml -c connector/postgres_db.py
+          uv run robotdashboard -o results/output.xml -c connector/postgres_db.py
           mkdir -p dashboard_site
           cp robot_dashboard_*.html dashboard_site/index.html
 
